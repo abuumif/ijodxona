@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ijodxona</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,700;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="brand" onclick="switchTab('home')">
+      <span class="mark">✒</span>
+      <div>
+        <h1>Ijodxona</h1>
+        <p>Adabiy muhit • She’r va hikoyalar</p>
+      </div>
+    </div>
+    <button class="donate-btn" onclick="openDonate()">☕ Donat</button>
+  </header>
+
+  <main class="container">
+    <!-- ASOSIY -->
+    <section id="tab-home" class="view active">
+      <div id="adsBox"></div>
+      <div id="filterChip" class="chip hidden"></div>
+      <div id="worksBox" class="feed"></div>
+    </section>
+
+    <!-- MUALLIFLAR -->
+    <section id="tab-authors" class="view">
+      <h2 class="section-title">Mualliflar</h2>
+      <div id="authorsBox"></div>
+    </section>
+
+    <!-- SAQLANGAN -->
+    <section id="tab-saved" class="view">
+      <h2 class="section-title">Saqlangan asarlar</h2>
+      <div id="savedBox"></div>
+    </section>
+
+    <!-- YUKLASH -->
+    <section id="tab-add" class="view">
+      <div class="panel">
+        <h2 class="section-title">Yangi asar</h2>
+        <input id="wAuthor" type="text" placeholder="Muallif ismi" />
+        <select id="wCat">
+          <option value="hikoya">Hikoya</option>
+          <option value="sher">She’r</option>
+        </select>
+        <input id="wTitle" type="text" placeholder="Sarlavha" />
+        <textarea id="wContent" rows="8" placeholder="Asar matnini yozing..."></textarea>
+        <button class="btn-primary" onclick="submitWork()">Chop etish</button>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="tab-admin" class="view">
+      <div class="panel">
+        <h2 class="section-title">Admin boshqaruv</h2>
+        <h3>Donat karta</h3>
+        <input id="aCard" type="text" placeholder="8600 0000 0000 0000" />
+        <input id="aHolder" type="text" placeholder="Karta egasi" />
+        <input id="aNote" type="text" placeholder="Izoh" />
+        <button class="btn-primary" onclick="saveDonate()">Kartani saqlash</button>
+        <hr />
+        <h3>Reklama / taklif</h3>
+        <input id="adTitle" type="text" placeholder="Sarlavha" />
+        <textarea id="adText" rows="3" placeholder="Matn"></textarea>
+        <input id="adLink" type="text" placeholder="Havola (ixtiyoriy)" />
+        <button class="btn-primary" onclick="addAd()">E’lon qo‘shish</button>
+        <div id="adminAdsBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- QIDIRUV VA BOSHQARUV PANELI (ENG PASTDA) -->
+  <footer class="dock">
+    <div id="searchDrawer" class="search-drawer hidden">
+      <input id="qSearch" type="text" placeholder="Sarlavha, matn yoki muallif..." oninput="loadWorks()" />
+      <div class="drawer-row">
+        <select id="qCat" onchange="loadWorks()">
+          <option value="">Barchasi</option>
+          <option value="hikoya">Hikoyalar</option>
+          <option value="sher">She’rlar</option>
+        </select>
+        <select id="qSort" onchange="loadWorks()">
+          <option value="popular">Top</option>
+          <option value="likes">Ko‘p like</option>
+          <option value="views">Ko‘p ko‘rilgan</option>
+          <option value="new">Yangilar</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dock-bar">
+      <button class="dock-btn active" data-tab="home" onclick="switchTab('home')">Asosiy</button>
+      <button class="dock-btn" data-tab="authors" onclick="switchTab('authors')">Mualliflar</button>
+      <button class="dock-btn" onclick="toggleSearch()">Qidiruv</button>
+      <button class="dock-btn" data-tab="saved" onclick="switchTab('saved')">Saqlangan</button>
+      <button class="dock-btn" data-tab="add" onclick="switchTab('add')">+ Yuklash</button>
+      <button class="dock-btn" data-tab="admin" onclick="switchTab('admin')">Admin</button>
+    </div>
+  </footer>
+
+  <!-- MODAL: ASAR -->
+  <div id="workModal" class="modal hidden" onclick="bgClose(event,'workModal')">
+    <div class="sheet">
+      <button class="xbtn" onclick="closeModal('workModal')">✕</button>
+      <div id="workDetail"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DONAT -->
+  <div id="donateModal" class="modal hidden" onclick="bgClose(event,'donateModal')">
+    <div class="sheet">
+      <button class="xbtn" onclick="closeModal('donateModal')">✕</button>
+      <h2>☕ Donat</h2>
+      <p id="dNote" class="muted"></p>
+      <div class="card-box">
+        <div id="dCard" class="card-num"></div>
+        <div id="dHolder" class="muted"></div>
+      </div>
+      <button class="btn-primary" onclick="copyCard()">Karta raqamini nusxalash</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
