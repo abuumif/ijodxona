@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ijodxona — She'r va Hikoyalar</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="paper-texture"></div>
+
+  <header class="topbar">
+    <div class="brand" onclick="switchTab('home')">
+      <span class="brand-icon">✒</span>
+      <div>
+        <h1>Ijodxona</h1>
+        <p class="subtitle">Eski daftar • Yangi qissalar</p>
+      </div>
+    </div>
+    <button class="donate-pill" onclick="openDonateModal()">☕ Donat</button>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="home" onclick="switchTab('home')">Asosiy</button>
+    <button class="tab" data-tab="authors" onclick="switchTab('authors')">Mualliflar</button>
+    <button class="tab" data-tab="add" onclick="switchTab('add')">+ Yuklash</button>
+    <button class="tab" data-tab="admin" onclick="switchTab('admin')">Admin</button>
+  </nav>
+
+  <main class="container">
+    <!-- ASOSIY OYNA -->
+    <section id="tab-home" class="view active">
+      <div id="adsBanner" class="ads-banner"></div>
+
+      <div class="controls">
+        <input id="searchInput" type="text" placeholder="She'r, hikoya yoki muallif izlang..." oninput="renderWorks()" />
+        <div class="filter-row">
+          <select id="categoryFilter" onchange="renderWorks()">
+            <option value="">Barchasi</option>
+            <option value="sher">She'rlar</option>
+            <option value="hikoya">Hikoyalar</option>
+          </select>
+          <select id="sortFilter" onchange="renderWorks()">
+            <option value="popular">Eng mashhurlar</option>
+            <option value="likes">Ko'p like</option>
+            <option value="views">Ko'p ko'rilgan</option>
+            <option value="new">Eng yangilar</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="authorFilterBadge" class="filter-badge hidden"></div>
+      <div id="worksList" class="works-list"></div>
+    </section>
+
+    <!-- MUALLIFLAR -->
+    <section id="tab-authors" class="view">
+      <h2 class="section-title">Mualliflar javoni</h2>
+      <div id="authorsList" class="authors-list"></div>
+    </section>
+
+    <!-- ASAR YUKLASH -->
+    <section id="tab-add" class="view">
+      <div class="notebook-card">
+        <h2 class="section-title">Yangi asar yozish</h2>
+        <label>Muallif ismi</label>
+        <input id="wAuthor" type="text" placeholder="Ismingiz yoki taxallusingiz" />
+
+        <label>Turi</label>
+        <select id="wCategory">
+          <option value="sher">She'r</option>
+          <option value="hikoya">Hikoya</option>
+        </select>
+
+        <label>Sarlavha</label>
+        <input id="wTitle" type="text" placeholder="Asar sarlavhasi" />
+
+        <label>Matn</label>
+        <textarea id="wContent" rows="8" placeholder="She'r yoki hikoyangizni shu yerga yozing..."></textarea>
+
+        <button class="btn-primary" onclick="submitWork()">📜 Daftarga muhrlash (Yuklash)</button>
+      </div>
+    </section>
+
+    <!-- ADMIN PANEL -->
+    <section id="tab-admin" class="view">
+      <div class="notebook-card">
+        <h2 class="section-title">Admin panel</h2>
+        <p class="muted">Reklama/taklif qo‘shish va donat karta raqamini yangilash.</p>
+
+        <h3>Donat karta raqami</h3>
+        <input id="aCard" type="text" placeholder="8600 0000 0000 0000" />
+        <input id="aHolder" type="text" placeholder="Karta egasi / loyiha nomi" />
+        <input id="aNote" type="text" placeholder="Qisqa izoh" />
+        <button class="btn-primary" onclick="saveDonate()">Kartani saqlash</button>
+
+        <hr class="divider" />
+
+        <h3>Reklama yoki taklif qo‘shish</h3>
+        <input id="adTitle" type="text" placeholder="Sarlavha" />
+        <textarea id="adText" rows="3" placeholder="Qisqa matn"></textarea>
+        <input id="adLink" type="text" placeholder="Havola (ixtiyoriy, https://...)" />
+        <button class="btn-primary" onclick="addAd()">E'lon qo‘shish</button>
+
+        <div id="adminAdsList" class="admin-ads"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ASAR O'QISH MODALI -->
+  <div id="workModal" class="modal hidden" onclick="backdropClose(event, 'workModal')">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('workModal')">✕</button>
+      <div id="workDetail"></div>
+    </div>
+  </div>
+
+  <!-- DONAT MODALI -->
+  <div id="donateModal" class="modal hidden" onclick="backdropClose(event, 'donateModal')">
+    <div class="modal-sheet donate-sheet">
+      <button class="close-btn" onclick="closeModal('donateModal')">✕</button>
+      <h2>☕ Ijodxonani qo‘llab-quvvatlash</h2>
+      <p id="donateNote" class="muted"></p>
+      <div class="card-box">
+        <div id="donateCard" class="card-number">8600 0000 0000 0000</div>
+        <div id="donateHolder" class="card-holder"></div>
+      </div>
+      <button class="btn-primary" onclick="copyDonateCard()">📋 Karta raqamini nusxalash</button>
+    </div>
+  </div>
+
+  <!-- DOIMIY DONAT TUGMASI -->
+  <button class="fab-donate" onclick="openDonateModal()">☕ Donat</button>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
