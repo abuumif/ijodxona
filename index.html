@@ -1,141 +1,54 @@
-<!DOCTYPE html>
-<html lang="uz">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ijodxona — She'r va Hikoyalar</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Lora:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-  <div class="paper-texture"></div>
-
-  <header class="topbar">
-    <div class="brand" onclick="switchTab('home')">
-      <span class="brand-icon">✒</span>
-      <div>
-        <h1>Ijodxona</h1>
-        <p class="subtitle">Eski daftar • Yangi qissalar</p>
-      </div>
-    </div>
-    <button class="donate-pill" onclick="openDonateModal()">☕ Donat</button>
-  </header>
-
-  <nav class="tabs">
-    <button class="tab active" data-tab="home" onclick="switchTab('home')">Asosiy</button>
-    <button class="tab" data-tab="authors" onclick="switchTab('authors')">Mualliflar</button>
-    <button class="tab" data-tab="add" onclick="switchTab('add')">+ Yuklash</button>
-    <button class="tab" data-tab="admin" onclick="switchTab('admin')">Admin</button>
-  </nav>
-
-  <main class="container">
-    <!-- ASOSIY OYNA -->
-    <section id="tab-home" class="view active">
-      <div id="adsBanner" class="ads-banner"></div>
-
-      <div class="controls">
-        <input id="searchInput" type="text" placeholder="She'r, hikoya yoki muallif izlang..." oninput="renderWorks()" />
-        <div class="filter-row">
-          <select id="categoryFilter" onchange="renderWorks()">
-            <option value="">Barchasi</option>
-            <option value="sher">She'rlar</option>
-            <option value="hikoya">Hikoyalar</option>
-          </select>
-          <select id="sortFilter" onchange="renderWorks()">
-            <option value="popular">Eng mashhurlar</option>
-            <option value="likes">Ko'p like</option>
-            <option value="views">Ko'p ko'rilgan</option>
-            <option value="new">Eng yangilar</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="authorFilterBadge" class="filter-badge hidden"></div>
-      <div id="worksList" class="works-list"></div>
-    </section>
-
-    <!-- MUALLIFLAR -->
-    <section id="tab-authors" class="view">
-      <h2 class="section-title">Mualliflar javoni</h2>
-      <div id="authorsList" class="authors-list"></div>
-    </section>
-
-    <!-- ASAR YUKLASH -->
-    <section id="tab-add" class="view">
-      <div class="notebook-card">
-        <h2 class="section-title">Yangi asar yozish</h2>
-        <label>Muallif ismi</label>
-        <input id="wAuthor" type="text" placeholder="Ismingiz yoki taxallusingiz" />
-
-        <label>Turi</label>
-        <select id="wCategory">
-          <option value="sher">She'r</option>
-          <option value="hikoya">Hikoya</option>
-        </select>
-
-        <label>Sarlavha</label>
-        <input id="wTitle" type="text" placeholder="Asar sarlavhasi" />
-
-        <label>Matn</label>
-        <textarea id="wContent" rows="8" placeholder="She'r yoki hikoyangizni shu yerga yozing..."></textarea>
-
-        <button class="btn-primary" onclick="submitWork()">📜 Daftarga muhrlash (Yuklash)</button>
-      </div>
-    </section>
-
-    <!-- ADMIN PANEL -->
-    <section id="tab-admin" class="view">
-      <div class="notebook-card">
-        <h2 class="section-title">Admin panel</h2>
-        <p class="muted">Reklama/taklif qo‘shish va donat karta raqamini yangilash.</p>
-
-        <h3>Donat karta raqami</h3>
-        <input id="aCard" type="text" placeholder="8600 0000 0000 0000" />
-        <input id="aHolder" type="text" placeholder="Karta egasi / loyiha nomi" />
-        <input id="aNote" type="text" placeholder="Qisqa izoh" />
-        <button class="btn-primary" onclick="saveDonate()">Kartani saqlash</button>
-
-        <hr class="divider" />
-
-        <h3>Reklama yoki taklif qo‘shish</h3>
-        <input id="adTitle" type="text" placeholder="Sarlavha" />
-        <textarea id="adText" rows="3" placeholder="Qisqa matn"></textarea>
-        <input id="adLink" type="text" placeholder="Havola (ixtiyoriy, https://...)" />
-        <button class="btn-primary" onclick="addAd()">E'lon qo‘shish</button>
-
-        <div id="adminAdsList" class="admin-ads"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ASAR O'QISH MODALI -->
-  <div id="workModal" class="modal hidden" onclick="backdropClose(event, 'workModal')">
-    <div class="modal-sheet">
-      <button class="close-btn" onclick="closeModal('workModal')">✕</button>
-      <div id="workDetail"></div>
-    </div>
-  </div>
-
-  <!-- DONAT MODALI -->
-  <div id="donateModal" class="modal hidden" onclick="backdropClose(event, 'donateModal')">
-    <div class="modal-sheet donate-sheet">
-      <button class="close-btn" onclick="closeModal('donateModal')">✕</button>
-      <h2>☕ Ijodxonani qo‘llab-quvvatlash</h2>
-      <p id="donateNote" class="muted"></p>
-      <div class="card-box">
-        <div id="donateCard" class="card-number">8600 0000 0000 0000</div>
-        <div id="donateHolder" class="card-holder"></div>
-      </div>
-      <button class="btn-primary" onclick="copyDonateCard()">📋 Karta raqamini nusxalash</button>
-    </div>
-  </div>
-
-  <!-- DOIMIY DONAT TUGMASI -->
-  <button class="fab-donate" onclick="openDonateModal()">☕ Donat</button>
-
-  <div id="toast" class="toast"></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+<!doctype html><html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Adabiyot bogʻi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Onest:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceef3;--card:#fbfbfd;--ink:#17233f;--gold:#a67c27;--anor:#8e2f45;--line:#cfd3df}
+@media(prefers-color-scheme:dark){:root{--bg:#10182d;--card:#18223c;--ink:#e8e6df;--gold:#d5ac56;--anor:#d9768c;--line:#303c5c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Onest,system-ui,sans-serif;padding:16px 16px 100px}
+h1,h2,h3,.text{font-family:'Cormorant Garamond',Georgia,serif}h1{font-size:34px;margin:4px 0 16px}h3{font-size:23px;margin:0}
+header{display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border-bottom:1px solid var(--line);padding:14px;margin-bottom:8px;cursor:pointer}
+.day{border:1px solid var(--gold);outline:1px solid var(--gold);outline-offset:4px;border-radius:120px 120px 4px 4px;text-align:center;padding:44px 20px 20px;margin:6px 4px 22px}
+.text{white-space:pre-wrap;font-size:21px;line-height:1.65}small{color:var(--anor)}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;border-radius:8px}
+button{font:600 14px Onest,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:8px;padding:10px 14px;margin:4px 4px 4px 0;cursor:pointer}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;background:#17233f;border:1px solid var(--gold);border-radius:20px;padding:6px}
+nav button{flex:1;background:none;color:#cbd0df;font-size:11px;margin:0;padding:6px 0}nav button b{display:block;font-size:20px}
+nav button.on{background:var(--gold);color:#10182d}
+</style></head><body>
+<header><h1>Adabiyot bogʻi</h1><button id="adm" hidden onclick="go('admin')">📣 Admin</button></header>
+<main id="m">Yuklanmoqda…</main><nav id="nav"></nav>
+<script>
+const T=Telegram.WebApp;T.ready();T.expand();
+let D,tab='home',q='',size=21;
+const $=id=>document.getElementById(id), m=$('m');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(a,b={}){const r=await fetch('/api/'+a,{method:'POST',headers:{'Content-Type':'application/json','X-Init-Data':T.initData},body:JSON.stringify(b)});if(!r.ok){T.showAlert('Bajarilmadi. Ilovani Telegram ichida qayta oching.');throw r.status}return r.json()}
+async function load(){D=await api('list');$('adm').hidden=!D.admin;go(tab)}
+const card=w=>`<div class="card" onclick="read(${w.id})"><h3>${esc(w.title)}</h3><small>${esc(w.author)}</small> ${esc(w.type)}, ♥ ${w.likes}</div>`;
+const list=a=>a.map(card).join('')||'<p>Hozircha asar yoʻq. Birinchisini siz qoʻshing.</p>';
+function filter(){const s=q.toLowerCase();$('res').innerHTML=list(D.works.filter(w=>(w.title+w.author+w.type+w.body).toLowerCase().includes(s)))}
+function go(t){tab=t;scrollTo(0,0);
+$('nav').innerHTML=[['home','🏛','Bosh'],['authors','🖋','Mualliflar'],['add','➕','Qoʻshish'],['saved','🔖','Saqlangan'],['donate','⭐','Donat']].map(x=>`<button class="${x[0]==t?'on':''}" onclick="go('${x[0]}')"><b>${x[1]}</b>${x[2]}</button>`).join('');
+if(t=='home'){const w=D.works[new Date().getDate()%D.works.length];
+ m.innerHTML=(w?`<div class="card day" onclick="read(${w.id})"><small>Bugungi asar</small><h3>${esc(w.title)}</h3><p class="text">${esc(w.body.slice(0,120))}</p>${esc(w.author)}</div>`:'')+`<input placeholder="Sarlavha, muallif yoki satr izlang" oninput="q=this.value;filter()"><button onclick="q='sheʼr';filter()">Sheʼrlar</button><button onclick="q='hikoya';filter()">Hikoyalar</button><button onclick="q='';filter()">Hammasi</button><div id="res"></div>`;q='';filter()}
+if(t=='authors')m.innerHTML=D.authors.map(a=>`<div class="card" onclick="who(${a.id})"><h3>${esc(a.name)}</h3>${esc(a.bio)}</div>`).join('');
+if(t=='saved')m.innerHTML=list(D.works.filter(w=>w.liked));
+if(t=='add')m.innerHTML=`<h2>Asar qoʻshish</h2>${D.admin?'<input id="au" placeholder="Muallif, masalan: Usmon Azim">':'<p>Faqat oʻz ijodingizni yuboring. Admin tasdiqlagach chiqadi.</p>'}<select id="ty"><option>sheʼr</option><option>hikoya</option></select><input id="ti" placeholder="Sarlavha"><textarea id="bo" rows="10" placeholder="Matn"></textarea><button onclick="add()">Yuborish</button>`;
+if(t=='donate')m.innerHTML='<h2>Loyihani qoʻllang</h2><p>Telegram Stars orqali ixtiyoriy hissa.</p>'+[10,50,100,500].map(n=>`<button onclick="pay(${n})">⭐ ${n}</button>`).join('');
+if(t=='admin')admin()}
+function read(id){const w=D.works.find(x=>x.id==id);scrollTo(0,0);
+m.innerHTML=`<button onclick="go(tab)">Orqaga</button><h2>${esc(w.title)}</h2><small>${esc(w.author)}</small><p class="text" style="font-size:${size}px">${esc(w.body)}</p><button onclick="like(${id})">${w.liked?'♥ Saqlangan':'♡ Saqlash'}</button><button onclick="size+=2;read(${id})">A+</button><button onclick="size=Math.max(15,size-2);read(${id})">A−</button><button onclick="share(${id})">Ulashish</button>${D.admin?`<button onclick="del(${id})">Oʻchirish</button>`:''}`}
+function who(id){m.innerHTML='<button onclick="go(\'authors\')">Orqaga</button>'+list(D.works.filter(w=>w.author_id==id))}
+async function like(id){await api('like',{id});D=await api('list');read(id)}
+function share(id){const w=D.works.find(x=>x.id==id);T.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(location.origin)+'&text='+encodeURIComponent(w.title+' — '+w.author+'\n\n'+w.body.slice(0,700)))}
+function del(id){T.showConfirm('Asar oʻchirilsinmi?',async y=>{if(y){await api('delete',{id});tab='home';load()}})}
+async function add(){const b={author:$('au')?.value,type:$('ty').value,title:$('ti').value,body:$('bo').value};if(!b.title.trim()||!b.body.trim()||(D.admin&&!b.author.trim()))return T.showAlert('Hamma maydonni toʻldiring.');await api('add',b);T.showAlert(D.admin?'Chop etildi.':'Tekshiruvga yuborildi.');tab='home';load()}
+async function pay(stars){const r=await api('donate',{stars});if(r.link)T.openInvoice(r.link,s=>{if(s=='paid')T.showAlert('Rahmat!')})}
+async function admin(){const p=await api('pending');m.innerHTML=`<h2>Admin panel</h2><p>Foydalanuvchilar: ${p.users}</p><textarea id="bc" rows="4" placeholder="Hammaga xabar"></textarea><button onclick="send()">Hammaga yuborish</button><h2>Tekshiruvda: ${p.works.length}</h2>`+p.works.map(w=>`<div class="card"><h3>${esc(w.title)}</h3><small>${esc(w.author)}</small><p class="text">${esc(w.body)}</p><button onclick="review(${w.id},1)">Tasdiqlash</button><button onclick="review(${w.id},0)">Rad etish</button></div>`).join('')}
+function send(){const text=$('bc').value.trim();if(text)T.showConfirm('Hammaga yuborilsinmi?',async y=>{if(y){await api('broadcast',{text});$('bc').value='';T.showAlert('Yuborildi.')}})}
+async function review(id,ok){await api('review',{id,ok});D=await api('list');admin()}
+load().catch(()=>m.textContent='Ilovani Telegram bot ichidan oching.');
+</script></body></html>
